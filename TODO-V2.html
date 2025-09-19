@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple To-Do List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8; /* soft blue-gray */
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .add-task-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+        }
+        
+        .input-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #taskInput {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .add-button {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .add-button:hover {
+            background-color: #2563eb;
+        }
+        
+        .tasks-section {
+            padding: 20px;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .task-counter {
+            float: right;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        #tasksList {
+            min-height: 150px;
+            margin-bottom: 20px;
+        }
+        
+        .task-item {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-item:hover {
+            border-color: #ccc;
+        }
+        
+        .task-item.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        
+        .task-item.completed {
+            opacity: 0.6;
+            background-color: #f5f5f5;
+        }
+        
+        .task-item.completed .task-text {
+            text-decoration: line-through;
+        }
+        
+        .task-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #ccc;
+        }
+        
+        .task-item.completed .task-dot {
+            background-color: #10b981;
+            border-color: #10b981;
+        }
+        
+        .task-text {
+            flex: 1;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .complete-btn {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .complete-btn:hover {
+            background-color: #059669;
+        }
+        
+        .delete-btn {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .delete-btn:hover {
+            background-color: #dc2626;
+        }
+        
+        .clear-btn {
+            background-color: #f59e0b;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .clear-btn:hover {
+            background-color: #d97706;
+        }
+        
+        .status-message {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .status-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>My To-Do List</h1>
+        
+        <div class="add-task-section">
+            <div class="input-label">Add new task</div>
+            <div class="input-row">
+                <input type="text" id="taskInput" placeholder="Enter a task">
+                <button class="add-button" onclick="addNewTask()">Add Task</button>
+            </div>
+        </div>
+        
+        <div class="tasks-section">
+            <div class="section-title">
+                Your Tasks
+                <span class="task-counter" id="taskCounter">0 tasks</span>
+            </div>
+            
+            <div id="tasksList">
+            </div>
+            
+            <div class="action-buttons">
+                <button class="button complete-btn" onclick="markTaskComplete()">Mark Complete</button>
+                <button class="button delete-btn" onclick="removeTask()">Delete Task</button>
+                <button class="button clear-btn" onclick="clearAllTasks()">Clear All</button>
+            </div>
+        </div>
+        
+        <div class="status-message status-hidden" id="statusMessage"></div>
+    </div>
+
+    <script>
+        let allTasks = [];
+        let currentlySelectedTask = -1;
+
+        document.getElementById('taskInput').addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                addNewTask();
+            }
+        });
+
+        function addNewTask() {
+            let inputBox = document.getElementById('taskInput');
+            let taskText = inputBox.value.trim();
+            
+            if (taskText === '') {
+                showMessage('Please enter a task!', 'warning');
+                return;
+            }
+
+            let newTask = {
+                id: Date.now(),
+                text: taskText,
+                isCompleted: false
+            };
+
+            allTasks.push(newTask);
+            inputBox.value = '';
+            
+            displayAllTasks();
+            updateTaskCount();
+            showMessage('Test added: ' + taskText, 'success');
+        }
+
+        function displayAllTasks() {
+            let tasksContainer = document.getElementById('tasksList');
+            
+            if (allTasks.length === 0) {
+                tasksContainer.innerHTML = '<div class="empty-message">No tasks yet. Add one above!</div>';
+                return;
+            }
+            
+            let tasksHTML = '';
+            for (let i = 0; i < allTasks.length; i++) {
+                let task = allTasks[i];
+                let isSelected = (currentlySelectedTask === i);
+                
+                tasksHTML += `
+                    <div class="task-item ${task.isCompleted ? 'completed' : ''} ${isSelected ? 'selected' : ''}" 
+                         onclick="selectTask(${i})">
+                        <div class="task-dot"></div>
+                        <div class="task-text">${task.text}</div>
+                    </div>
+                `;
+            }
+            
+            tasksContainer.innerHTML = tasksHTML;
+        }
+
+        function selectTask(taskIndex) {
+            if (currentlySelectedTask === taskIndex) {
+                currentlySelectedTask = -1;
+            } else {
+                currentlySelectedTask = taskIndex;
+            }
+            displayAllTasks();
+        }
+
+        function markTaskComplete() {
+            if (currentlySelectedTask === -1) {
+                showMessage('Please select a task first!', 'warning');
+                return;
+            }
+
+            let selectedTask = allTasks[currentlySelectedTask];
+            
+            if (selectedTask.isCompleted) {
+                showMessage('This task is already completed!', 'warning');
+                return;
+            }
+
+            selectedTask.isCompleted = true;
+            displayAllTasks();
+            updateTaskCount();
+            showMessage('Great job! Task completed!', 'success');
+        }
+
+        function removeTask() {
+            if (currentlySelectedTask === -1) {
+                showMessage('Please select a task to delete!', 'warning');
+                return;
+            }
+
+            allTasks.splice(currentlySelectedTask, 1);
+            currentlySelectedTask = -1;
+            
+            displayAllTasks();
+            updateTaskCount();
+            showMessage('Task deleted', 'error');
+        }
+
+        function clearAllTasks() {
+            if (allTasks.length === 0) {
+                showMessage('No tasks to clear!', 'warning');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete all tasks?')) {
+                allTasks = [];
+                currentlySelectedTask = -1;
+                displayAllTasks();
+                updateTaskCount();
+                showMessage('All tasks cleared!', 'warning');
+            }
+        }
+
+        function updateTaskCount() {
+            let counter = document.getElementById('taskCounter');
+            let completedTasks = 0;
+            
+            for (let i = 0; i < allTasks.length; i++) {
+                if (allTasks[i].isCompleted) {
+                    completedTasks++;
+                }
+            }
+            
+            let totalTasks = allTasks.length;
+            
+            if (totalTasks === 0) {
+                counter.textContent = '0 tasks';
+            } else {
+                counter.textContent = completedTasks + '/' + totalTasks + ' completed';
+            }
+        }
+
+        function showMessage(messageText, messageType) {
+            let statusElement = document.getElementById('statusMessage');
+            statusElement.textContent = messageText;
+            statusElement.className = 'status-message status-' + messageType;
+            
+            setTimeout(function() {
+                statusElement.className = 'status-message status-hidden';
+            }, 2500);
+        }
+
+        displayAllTasks();
+        updateTaskCount();
+    </script>
+</body>
+</html>
